@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111214">
+<title>Incrocio – Crea il tuo cruciverba</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111214'/%3E%3Crect x='13.9' y='7.9' width='4.2' height='4.2' fill='%23e9b35f'/%3E%3Cg fill='none' stroke='%23ececea' stroke-width='1.8'%3E%3Crect x='7' y='7' width='18' height='18' rx='2'/%3E%3Cpath d='M13 7v18M19 7v18M7 13h18M7 19h18'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Lora:wght@400;600&family=Space+Mono&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#111214;--sf:#17181b;--ln:#26282c;--tx:#ececea;--mu:#8d9097;--ac:#e9b35f;--ink:#111214;--hv:#1d1e22;--shadow:rgba(0,0,0,.45);--font:'Instrument Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme=dark]{--bg:#111214;--sf:#17181b;--ln:#26282c;--tx:#ececea;--mu:#8d9097;--hv:#1d1e22}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.tb{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;gap:12px;min-height:62px;padding:0 max(20px,calc((100% - 880px)/2));border-bottom:1px solid var(--ln);background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.lg{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--ln);border-radius:10px;color:var(--tx)}
+.lg svg{width:20px;height:20px}.wm0{font-weight:600;letter-spacing:-.02em;font-size:1.05rem}.sp{flex:1}
+.bt{min-height:40px;padding:0 14px;border:1px solid var(--ln);border-radius:10px;background:none;color:var(--mu);cursor:pointer;transition:background .2s,color .2s}
+.bt:hover{background:var(--sf);color:var(--tx)}
+.pr{min-height:46px;padding:0 22px;border:0;border-radius:10px;background:var(--ac);color:#111214;font-weight:600;cursor:pointer;transition:filter .2s,transform .2s}
+.pr:hover{filter:brightness(1.08);transform:translateY(-1px)}
+main{max-width:880px;margin:0 auto;padding:0 20px 24px}
+.hero{padding:clamp(28px,7vw,64px) 0 26px}
+h1{margin:0;font-size:clamp(2.4rem,7.5vw,4.4rem);font-weight:600;letter-spacing:-.045em;line-height:1.02}
+h1 em{font-style:normal;color:var(--ac)}.hero p{margin:14px 0 0;color:var(--mu);max-width:520px;font-size:1.02rem}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:18px;margin-bottom:14px}
+.card h3{margin:0 0 4px;font-size:1.02rem;font-weight:600;letter-spacing:-.01em}.card .sub{margin:0 0 14px;color:var(--mu);font-size:.86rem}
+input[type=text]{width:100%;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;outline:none;transition:border-color .2s}
+input[type=text]:focus{border-color:color-mix(in srgb,var(--ac) 60%,var(--ln))}
+input::placeholder{color:var(--mu)}
+.wr{display:grid;grid-template-columns:160px 1fr 40px;gap:8px;margin-bottom:8px}
+.wr .w{font-weight:600}.ib{width:40px;height:40px;border:1px solid var(--ln);border-radius:10px;background:none;color:var(--mu);cursor:pointer;font-size:1.2rem;line-height:1}
+.ib:hover{color:var(--tx);background:var(--hv)}
+.hd{display:grid;grid-template-columns:160px 1fr 40px;gap:8px;margin-bottom:6px;color:var(--mu);font-size:.76rem;letter-spacing:.04em;text-transform:uppercase}
+@media(max-width:560px){.wr,.hd{grid-template-columns:104px 1fr 40px}}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+details{margin-top:12px;color:var(--mu);font-size:.88rem}summary{cursor:pointer}
+textarea{width:100%;min-height:110px;margin-top:8px;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;outline:none;resize:vertical}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}@media(max-width:640px){.g2{grid-template-columns:1fr}}
+.fl label.l{display:block;margin-bottom:6px;color:var(--mu);font-size:.8rem}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:34px;padding:0 12px;border:1px solid var(--ln);border-radius:10px;background:none;color:var(--mu);cursor:pointer;font-size:.86rem;transition:background .2s,color .2s}
+.seg button:hover{color:var(--tx)}.seg button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.ck{display:flex;flex-wrap:wrap;gap:8px 18px}.ck label{display:flex;align-items:center;gap:8px;font-size:.9rem;cursor:pointer}
+input[type=checkbox],input[type=range],input[type=color]{accent-color:var(--ac)}
+input[type=color]{width:46px;height:36px;padding:2px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);cursor:pointer}
+input[type=range]{width:100%}
+.gb{position:sticky;bottom:0;display:flex;align-items:center;gap:14px;padding:14px 0 calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 35%)}
+#msg{flex:1;color:var(--mu);font-size:.88rem}
+/* viewer */
+.vw{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top,0px)}
+.vw.show{display:flex}
+.vbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--ln)}.vbar .bt,.vbar .pr{white-space:nowrap;min-height:40px}.va{display:flex;gap:8px}#vinfo{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:640px){.vbar .sp{display:none}#vinfo{flex:1}.va{width:100%}.va>*{flex:1;padding:0 8px}}
+#vinfo{color:var(--mu);font-size:.86rem}
+.vs{flex:1;overflow:auto;padding:24px 14px calc(40px + env(safe-area-inset-bottom,0px))}
+.ld{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--bg);color:var(--mu)}
+.ld.on{display:flex}.ld .g{display:grid;grid-template-columns:repeat(3,24px);gap:5px}
+.ld .g i{width:24px;height:24px;border:1.5px solid var(--tx);border-radius:5px;animation:bl 1.2s ease-in-out infinite}
+@keyframes bl{0%,100%{background:transparent;border-color:var(--tx)}40%{background:var(--ac);border-color:var(--ac)}}
+@keyframes rise{from{opacity:0;transform:translateY(46px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.vw.anim .sheet:not(.solpg){animation:rise .75s cubic-bezier(.2,.7,.2,1) both}
+.vw.anim .cw .f{animation:pop .42s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--d)*45ms + .55s)}
+.vw.anim .clues li{animation:fade .4s ease both;animation-delay:calc(var(--d)*35ms + 1s)}
+@media(prefers-reduced-motion:reduce){.vw.anim *{animation-duration:.01ms!important;animation-delay:0s!important}}
+/* sheet */
+.sheet{--bw:1.5px;position:relative;width:min(100%,794px);margin:0 auto 24px;padding:34px 36px;border-radius:6px;background:var(--paper);color:var(--ink);font-family:var(--sf);box-shadow:0 20px 60px var(--shadow);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pp-bianca{--paper:#fff;--ink:#17181b}.pp-crema{--paper:#f6efdc;--ink:#2a2418}.pp-grigia{--paper:#e9eaed;--ink:#1c1d20}.pp-notte{--paper:#17181b;--ink:#ececea}
+.ft-sans{--sf:'Instrument Sans',system-ui,sans-serif}.ft-serif{--sf:'Lora',Georgia,serif}.ft-mono{--sf:'Space Mono',ui-monospace,monospace}.ft-mano{--sf:'Caveat','Segoe Script',cursive}
+.sheet header{text-align:center;margin-bottom:16px}.sheet h2{margin:0;font-size:1.7rem;letter-spacing:-.02em}.sheet header p{margin:4px 0 0;opacity:.7}
+.nd{display:flex;justify-content:space-between;margin-top:14px;font-size:.9rem;opacity:.75}
+.gw{container-type:inline-size;padding:8px}
+.cw{display:grid;grid-template-columns:repeat(var(--cols),var(--cell));grid-auto-rows:var(--cell);--cell:min(var(--csz),calc(100cqw/var(--cols)));width:max-content;margin:0 auto}
+.cw .f,.cw .e{box-sizing:border-box;min-width:0}.cw .f{position:relative;border:0 solid var(--ink);border-width:0 var(--bw) var(--bw) 0;background:var(--paper)}.cw .f.l{border-left-width:var(--bw)}.cw .f.t{border-top-width:var(--bw)}
+.cw .n{position:absolute;z-index:1;top:1px;left:3px;font-size:max(9px,calc(var(--cell)*.27));line-height:1;color:var(--ink);pointer-events:none}
+.nonum .n{display:none}
+.cw input,.cw b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;width:100%;height:100%;border:0;background:transparent;text-align:center;color:var(--ink);font:600 calc(var(--cell)*.5)/1 var(--sf);padding:0;outline:none}
+.cw b{font-weight:600}.up .cw input,.up .cw b{text-transform:uppercase}
+.ft-mano .cw input,.ft-mano .cw b{font-size:calc(var(--cell)*.66)}
+.cw input:focus{background:color-mix(in srgb,var(--ac) 25%,transparent)}
+.st-moderno .cw{gap:3px;--cell:min(var(--csz),calc((100cqw - (var(--cols) - 1)*3px)/var(--cols)))}.st-moderno .cw .f,.st-moderno .cw .f.l,.st-moderno .cw .f.t{border-width:var(--bw);border-radius:9px;border-color:color-mix(in srgb,var(--ink) 30%,var(--paper))}.st-moderno .n{color:var(--ac)}
+.st-blocchi .cw .e{background:var(--ink)}
+.st-colorato .cw .f{background:color-mix(in srgb,var(--ac) 24%,var(--paper))}
+.st-minimal{--bw:1px}.st-minimal .cw .f{border-color:color-mix(in srgb,var(--ink) 35%,var(--paper))}.st-minimal .n{color:var(--ac)}
+.clues{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px;font-size:var(--cs)}
+@media(max-width:560px){.clues{grid-template-columns:1fr}.sheet{padding:22px 16px}}
+.clues h3{margin:0 0 8px;padding-bottom:4px;border-bottom:2px solid var(--ac);font-size:1em;letter-spacing:.06em;text-transform:uppercase}
+.clues ol{list-style:none;margin:0;padding:0}.clues li{margin:4px 0}.clues li b{display:inline-block;min-width:26px;color:color-mix(in srgb,var(--ac) 70%,var(--ink))}.clues small{opacity:.6}
+.solpg{display:none}.vw.showsol .solpg{display:block}
+.wm{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;pointer-events:none}
+.wm span{font-size:clamp(2rem,9vw,4.6rem);font-weight:700;letter-spacing:.04em;white-space:nowrap;text-transform:uppercase;transform:rotate(-30deg)}
+.wm img{max-width:55%;max-height:55%;transform:rotate(-30deg)}
+.wm-centro span,.wm-centro img{transform:none}
+.wm-basso{justify-content:flex-end;padding-bottom:12px}.wm-basso span{font-size:.85rem;letter-spacing:.2em;transform:none}.wm-basso img{max-height:34px;transform:none}
+@media print{
+ @page{margin:12mm}
+ body>*:not(.vw){display:none!important}
+ .vw{position:static;display:block!important;background:none;padding:0}.vbar,.ld{display:none!important}.vs{overflow:visible;padding:0}
+ .sheet{box-shadow:none;border-radius:0;margin:0;width:100%;break-after:page}.sheet:last-child{break-after:auto}
+ .vw.prsol .solpg{display:block}.vw:not(.prsol) .solpg{display:none!important}
+ .cw input:focus{background:none}
+}
+</style>
+</head>
+<body>
+<header class="tb">
+ <a class="lg" href="#" aria-label="Incrocio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/><rect x="9.9" y="4.2" width="4.2" height="4.3" rx=".6" fill="var(--ac)" stroke="none"/></svg></a>
+ <span class="wm0">incrocio</span><span class="sp"></span>
+ <button class="bt" id="ex" type="button">Esempio</button>
+</header>
+<main>
+ <section class="hero"><h1>Crea il tuo<br><em>cruciverba.</em></h1><p>Scrivi le parole e le definizioni, scegli lo stile e Incrocio fa il resto: griglia, numeri e foglio pronto da stampare.</p></section>
+ <section class="card">
+  <h3>Parole</h3><p class="sub">Nel campo piccolo la parola, in quello grande la definizione. Invio per aggiungere una nuova riga.</p>
+  <div class="hd"><span>Parola</span><span>Definizione</span><span></span></div>
+  <div id="rows"></div>
+  <div class="acts"><button class="bt" id="add" type="button">+ Aggiungi parola</button></div>
+  <details><summary>Importa da testo</summary><textarea id="imp" placeholder="sole: La stella al centro&#10;luna: Satellite della Terra" spellcheck="false"></textarea><div class="acts"><button class="bt" id="impb" type="button">Aggiungi righe</button></div></details>
+ </section>
+ <section class="card">
+  <h3>Foglio</h3><p class="sub">Titolo e aspetto del cruciverba.</p>
+  <div class="g2">
+   <div class="fl"><label class="l" for="ti">Titolo</label><input type="text" id="ti" value="Il mio cruciverba"></div>
+   <div class="fl"><label class="l" for="su">Sottotitolo</label><input type="text" id="su" placeholder="Classe, argomento…"></div>
+   <div class="fl"><label class="l">Stile del cruciverba</label><div class="seg" data-k="stile"><button class="on" data-v="classico">Classico</button><button data-v="moderno">Moderno</button><button data-v="blocchi">Blocchi</button><button data-v="colorato">Colorato</button><button data-v="minimal">Minimal</button></div></div>
+   <div class="fl"><label class="l">Carta</label><div class="seg" data-k="carta"><button class="on" data-v="bianca">Bianca</button><button data-v="crema">Crema</button><button data-v="grigia">Grigia</button><button data-v="notte">Notte</button></div></div>
+   <div class="fl"><label class="l">Carattere</label><div class="seg" data-k="font"><button class="on" data-v="sans">Sans</button><button data-v="serif">Serif</button><button data-v="mono">Mono</button><button data-v="mano">Manoscritto</button></div></div>
+   <div class="fl"><label class="l">Testo delle definizioni</label><div class="seg" data-k="testo"><button data-v="s">Piccolo</button><button class="on" data-v="m">Medio</button><button data-v="l">Grande</button></div></div>
+   <div class="fl"><label class="l" for="ac">Colore accento</label><input type="color" id="ac" value="#e9b35f"></div>
+   <div class="fl"><label class="l" for="cs">Dimensione caselle</label><input type="range" id="cs" min="28" max="52" value="38"></div>
+  </div>
+  <div class="ck" style="margin-top:16px"><label><input type="checkbox" id="onum" checked>Numeri</label><label><input type="checkbox" id="olen" checked>Lunghezza parola</label><label><input type="checkbox" id="oup" checked>Lettere maiuscole</label><label><input type="checkbox" id="ond">Riga nome e data</label><label><input type="checkbox" id="osol" checked>Soluzione nel PDF</label></div>
+ </section>
+ <section class="card">
+  <h3>Filigrana</h3><p class="sub">Testo o immagine semitrasparente sul foglio.</p>
+  <div class="g2">
+   <div class="fl"><label class="l" for="wt">Testo</label><input type="text" id="wt" placeholder="Es. Prof. Rossi"></div>
+   <div class="fl"><label class="l" for="wi">Immagine (logo)</label><div class="acts" style="margin:0"><input type="file" id="wi" accept="image/*" hidden><button class="bt" id="wib" type="button">Scegli immagine</button><button class="bt" id="wic" type="button" hidden>Rimuovi</button></div></div>
+   <div class="fl"><label class="l">Posizione</label><div class="seg" data-k="wm"><button class="on" data-v="diag">Diagonale</button><button data-v="centro">Centro</button><button data-v="basso">In basso</button></div></div>
+   <div class="fl"><label class="l" for="wo">Trasparenza</label><input type="range" id="wo" min="5" max="60" value="16"></div>
+  </div>
+ </section>
+ <div class="gb"><span id="msg"></span><button class="pr" id="gen" type="button">Genera cruciverba</button></div>
+</main>
+
+<div class="vw" id="vw" role="dialog" aria-label="Anteprima cruciverba">
+ <div class="vbar">
+  <button class="bt" id="vb" type="button">‹ Modifica</button><span id="vinfo"></span><span class="sp"></span><div class="va">
+  <button class="bt" id="vn" type="button">Rimescola</button><button class="bt" id="vs" type="button">Soluzione</button><button class="pr" id="vp" type="button">Stampa / PDF</button></div>
+ </div>
+ <div class="vs" id="paper"></div>
+ <div class="ld" id="ld"><div class="g" id="lg"></div><span id="lt">Incrocio le parole…</span></div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],N=30;
+const S={stile:'classico',carta:'bianca',font:'sans',testo:'m',wm:'diag'};
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z]/g,'');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let wmImg='',cur=null,lastKey='';
+const EX=[['sole','La stella al centro del sistema solare'],['luna','Il satellite naturale della Terra'],['marte','Il pianeta rosso'],['giove','Il pianeta più grande'],['cometa','Ha una coda luminosa'],['telescopio','Serve per osservare le stelle'],['orbita','Il percorso di un astro attorno a un altro'],['galassia','Un enorme insieme di stelle'],['saturno','Il pianeta con gli anelli']];
+function addRow(w='',d='',after){const r=document.createElement('div');r.className='wr';r.innerHTML='<input type="text" class="w" maxlength="24" placeholder="Parola" autocomplete="off"><input type="text" class="d" placeholder="Definizione" autocomplete="off"><button class="ib x" type="button" aria-label="Rimuovi riga">×</button>';
+ r.querySelector('.w').value=w;r.querySelector('.d').value=d;after?after.after(r):$('#rows').appendChild(r);return r}
+$('#rows').addEventListener('click',e=>{if(e.target.closest('.x')){e.target.closest('.wr').remove();if(!$$('.wr').length)addRow()}});
+$('#rows').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const r=e.target.closest('.wr');
+ if(e.target.classList.contains('w'))r.querySelector('.d').focus();else{const n=r.nextElementSibling&&!r.nextElementSibling.querySelector('.w').value?r.nextElementSibling:addRow('','',r);n.querySelector('.w').focus()}});
+$('#add').onclick=()=>addRow().querySelector('.w').focus();
+$('#ex').onclick=()=>{$('#rows').innerHTML='';EX.forEach(x=>addRow(...x));$('#ti').value='Spazio'};
+$('#impb').onclick=()=>{$('#imp').value.split('\n').forEach(l=>{const m=l.trim().match(/^(.+?)\s*[:\-–—]\s*(.+)$/);if(!m)return;
+ const e=$$('.wr').find(r=>!r.querySelector('.w').value&&!r.querySelector('.d').value);if(e){e.querySelector('.w').value=m[1];e.querySelector('.d').value=m[2]}else addRow(m[1],m[2])});$('#imp').value=''};
+$$('.seg').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));S[g.dataset.k]=b.dataset.v});
+$('#wib').onclick=()=>$('#wi').click();
+$('#wi').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{wmImg=r.result;$('#wic').hidden=false};r.readAsDataURL(f)};
+$('#wic').onclick=()=>{wmImg='';$('#wi').value='';$('#wic').hidden=true};
+const words=()=>{const seen=new Set();return $$('.wr').map(r=>({w:norm(r.querySelector('.w').value),clue:r.querySelector('.d').value.trim()||'—'})).filter(o=>o.w.length>=2&&!seen.has(o.w)&&seen.add(o.w))};
+/* algoritmo */
+function build(words){const g=Array.from({length:N},()=>Array(N).fill('')),placed=[];
+ const test=(w,r,c,d)=>{const dr=d?1:0,dc=d?0:1,L=w.length;if(r+dr*(L-1)>=N||c+dc*(L-1)>=N)return -1;
+  const br=r-dr,bc=c-dc,ar=r+dr*L,ac=c+dc*L;if(br>=0&&bc>=0&&g[br][bc])return -1;if(ar<N&&ac<N&&g[ar][ac])return -1;let x=0;
+  for(let i=0;i<L;i++){const y=r+dr*i,z=c+dc*i,h=g[y][z];if(h){if(h!==w[i])return -1;x++}
+   else if(d){if((z>0&&g[y][z-1])||(z<N-1&&g[y][z+1]))return -1}else if((y>0&&g[y-1][z])||(y<N-1&&g[y+1][z]))return -1}
+  return x>=1&&x<L?x:-1};
+ const put=(o,r,c,d)=>{for(let i=0;i<o.w.length;i++)g[r+(d?i:0)][c+(d?0:i)]=o.w[i];placed.push({...o,r,c,d})};
+ const [f,...rest]=words;put(f,N>>1,(N-f.w.length)>>1,0);const left=[];
+ for(const o of rest){let b=[],bs=0;for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(let d=0;d<2;d++){const s=test(o.w,r,c,d);if(s>bs){bs=s;b=[[r,c,d]]}else if(s>0&&s===bs)b.push([r,c,d])}
+  if(b.length)put(o,...b[Math.random()*b.length|0]);else left.push(o)}
+ return{g,placed,left}}
+const area=r=>{let a=N,b=0,c=N,d=0;r.g.forEach((row,y)=>row.forEach((v,x)=>{if(v){a=Math.min(a,y);b=Math.max(b,y);c=Math.min(c,x);d=Math.max(d,x)}}));return(b-a+1)*(d-c+1)};
+function best(w){let b=null;for(let i=0;i<40;i++){const r=build([...w].sort((a,b)=>b.w.length-a.w.length+(Math.random()-.5)*4)),sc=r.placed.length*1000-area(r);if(!b||sc>b.sc)b={...r,sc}}return b}
+function layout(r){let y0=N,y1=0,x0=N,x1=0;r.g.forEach((row,y)=>row.forEach((v,x)=>{if(v){y0=Math.min(y0,y);y1=Math.max(y1,y);x0=Math.min(x0,x);x1=Math.max(x1,x)}}));
+ r.box={y0,y1,x0,x1};r.nums={};let n=0;for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(r.placed.some(p=>p.r===y&&p.c===x))r.nums[y+','+x]=++n;
+ r.placed.forEach(p=>p.n=r.nums[p.r+','+p.c])}
+/* render */
+const opts=()=>({ac:$('#ac').value,cell:$('#cs').value,num:$('#onum').checked,len:$('#olen').checked,up:$('#oup').checked,nd:$('#ond').checked,sol:$('#osol').checked});
+function gridHTML(r,sol){const{y0,y1,x0,x1}=r.box;let h=`<div class="cw" style="--cols:${x1-x0+1}">`;
+ for(let y=y0;y<=y1;y++){for(let x=x0;x<=x1;x++){const v=r.g[y][x],n=r.nums[y+','+x];
+  h+=v?`<div class="f${(r.g[y][x-1]?'':' l')+(r.g[y-1]&&r.g[y-1][x]?'':' t')}" style="--d:${y-y0+x-x0}">${n?`<span class="n">${n}</span>`:''}${sol?`<b>${v}</b>`:'<input maxlength="1" autocomplete="off" aria-label="Lettera">'}</div>`:'<div class="e"></div>'}}
+ return h+'</div>'}
+function sheet(r,sol){const o=opts(),t=$('#ti').value||'Cruciverba',s=$('#su').value.trim(),wt=$('#wt').value.trim();
+ const li=d=>r.placed.filter(p=>p.d===d).sort((a,b)=>a.n-b.n).map((p,i)=>`<li style="--d:${i+(d?r.placed.length/2:0)}"><b>${p.n}.</b>${esc(p.clue)}${o.len?` <small>(${p.w.length})</small>`:''}</li>`).join('');
+ const wm=(wt||wmImg)?`<div class="wm wm-${S.wm}" style="opacity:${$('#wo').value/100}">${wmImg?`<img src="${wmImg}" alt="">`:''}${wt?`<span>${esc(wt)}</span>`:''}</div>`:'';
+ const cs={s:'.84rem',m:'.95rem',l:'1.1rem'}[S.testo];
+ return `<section class="sheet st-${S.stile} ft-${S.font} pp-${S.carta}${o.num?'':' nonum'}${o.up?' up':''}${sol?' solpg':''}" style="--ac:${o.ac};--csz:${o.cell}px;--cs:${cs}">${wm}<header><h2>${esc(t)}${sol?' · Soluzione':''}</h2>${s?`<p>${esc(s)}</p>`:''}${o.nd&&!sol?'<div class="nd"><span>Nome: ____________</span><span>Data: ________</span></div>':''}</header><div class="gw">${gridHTML(r,sol)}</div>${sol?'':`<div class="clues"><div><h3>Orizzontali</h3><ol>${li(0)}</ol></div><div><h3>Verticali</h3><ol>${li(1)}</ol></div></div>`}</section>`}
+/* viewer */
+const vw=$('#vw');let tm=[];
+$('#lg').innerHTML=Array.from({length:9},(_,i)=>`<i style="animation-delay:${((i%3)+(i/3|0))*.14}s"></i>`).join('');
+function openViewer(){tm.forEach(clearTimeout);const o=opts();
+ $('#paper').innerHTML=sheet(cur,0)+sheet(cur,1);$('#paper').style.visibility='hidden';
+ vw.classList.remove('anim','showsol');vw.classList.toggle('prsol',o.sol);$('#vs').textContent='Soluzione';
+ $('#vinfo').textContent=cur.placed.length+' parole'+(cur.left.length?` · non inserite: ${cur.left.map(x=>x.w).join(', ')}`:'');
+ vw.classList.add('show');$('#ld').classList.add('on');$('#lt').textContent='Incrocio le parole…';$('.vs').scrollTop=0;document.body.style.overflow='hidden';
+ tm=[setTimeout(()=>$('#lt').textContent='Disegno la griglia…',650),setTimeout(()=>{$('#ld').classList.remove('on');$('#paper').style.visibility='visible';vw.classList.add('anim')},1300)]}
+function closeViewer(){tm.forEach(clearTimeout);vw.classList.remove('show','anim');document.body.style.overflow=''}
+function gen(force){const w=words();if(w.length<2){$('#msg').textContent='Inserisci almeno 2 parole.';return}
+ $('#msg').textContent='';const key=JSON.stringify(w);if(force||key!==lastKey||!cur){cur=best(w);lastKey=key;layout(cur)}openViewer()}
+$('#gen').onclick=()=>gen(false);$('#vn').onclick=()=>gen(true);$('#vb').onclick=closeViewer;
+$('#vs').onclick=()=>{const on=vw.classList.toggle('showsol');$('#vs').textContent=on?'Nascondi soluzione':'Soluzione';if(on)$('.solpg').scrollIntoView({behavior:'smooth'})};
+$('#vp').onclick=()=>print();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&vw.classList.contains('show'))closeViewer()});
+EX.slice(0,4).forEach(x=>addRow(...x));addRow();
+</script>
+</body>
+</html>
