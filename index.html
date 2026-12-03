@@ -116,6 +116,10 @@ input[type=range]{width:100%}
 .mb .wn{color:var(--tx);border-left:3px solid var(--ac);padding-left:12px}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);z-index:90;opacity:0;pointer-events:none;background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:.88rem;transition:opacity .25s,transform .25s;max-width:90vw;text-align:center}#toast.on{opacity:1;transform:translate(-50%,0)}
 .bt:disabled{opacity:.4;cursor:not-allowed}#pinfo{color:var(--mu);font-size:.84rem;margin:10px 0 0}
+.mb{max-height:88vh;overflow:auto}
+.sg{display:flex;gap:6px;margin:0 0 12px}.sg button{min-height:34px;padding:0 12px;border:1px solid var(--ln);border-radius:10px;background:none;color:var(--mu);cursor:pointer;font-size:.86rem}.sg button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.pi{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 0;border-top:1px solid var(--ln)}.pi.cur .pt b::after{content:' · aperto';color:var(--ac);font-weight:400;font-size:.8rem}
+.pt{min-width:0}.pt b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pt small{color:var(--mu);font-size:.78rem}.pa{display:flex;gap:6px;flex-shrink:0}.pa .bt{min-height:36px;padding:0 10px;font-size:.84rem}
 </style>
 </head>
 <body>
@@ -157,8 +161,8 @@ input[type=range]{width:100%}
   </div>
  </section>
  <section class="card">
-  <h3>Progetto</h3><p class="sub">Salva parole, impostazioni, griglia e le lettere inserite. Il salvataggio resta <b>solo in questo browser</b>.</p>
-  <div class="acts"><button class="bt" id="psave" type="button">Salva progetto</button><button class="bt" id="pload" type="button">Carica progetto</button><button class="bt" id="pdel" type="button">Elimina</button></div>
+  <h3>Progetto</h3><p class="sub">Salva più cruciverba con nome, scegli poi quale riaprire (per data o nome). Il salvataggio resta <b>solo in questo browser</b>: per un backup usa Esporta file.</p>
+  <div class="acts"><button class="bt" id="psave" type="button">Salva progetto</button><button class="bt" id="pload" type="button">Progetti salvati</button><button class="bt" id="pexp" type="button">Esporta file</button><button class="bt" id="pimp" type="button">Importa file</button><input type="file" id="pfile" accept=".json,application/json" hidden></div>
   <p id="pinfo"></p>
  </section>
  <div class="gb"><span id="msg"></span><button class="pr" id="gen" type="button">Genera cruciverba</button></div>
@@ -174,9 +178,16 @@ input[type=range]{width:100%}
 </div>
 <div class="md" id="md" role="dialog" aria-modal="true" aria-labelledby="mdt" hidden><div class="mb">
  <h3 id="mdt">Salva progetto</h3>
+ <input type="text" id="mname" maxlength="80" placeholder="Nome del progetto" autocomplete="off" aria-label="Nome del progetto" style="margin-bottom:12px">
  <p>Il progetto viene salvato nella memoria di <b>questo browser, su questo dispositivo</b>.</p>
  <p class="wn">⚠️ Se rimuovi l'account (profilo) del browser dal PC, cancelli la cronologia o i dati di navigazione, oppure usi la navigazione in incognito, <b>il lavoro salvato viene cancellato</b>.</p>
- <div class="acts"><button class="pr" id="mok" type="button">Ho capito, salva</button><button class="bt" id="mno" type="button">Annulla</button></div>
+ <div class="acts"><button class="pr" id="mok" type="button">Ho capito, salva</button><button class="bt" id="mnew" type="button" hidden>Salva come nuovo</button><button class="bt" id="mno" type="button">Annulla</button></div>
+</div></div>
+<div class="md" id="ml" role="dialog" aria-modal="true" aria-labelledby="mlt" hidden><div class="mb">
+ <h3 id="mlt">Progetti salvati</h3>
+ <div class="sg" id="sortseg"><button class="on" data-v="date" type="button">Più recenti</button><button data-v="name" type="button">Nome</button></div>
+ <div id="plist"></div>
+ <div class="acts" style="margin-top:12px"><button class="bt" id="mlx" type="button">Chiudi</button></div>
 </div></div>
 <div id="toast" role="status"></div>
 
@@ -245,7 +256,7 @@ function gen(force){const w=words();if(w.length<2){$('#msg').textContent='Inseri
 $('#gen').onclick=()=>gen(false);$('#vn').onclick=()=>gen(true);$('#vb').onclick=closeViewer;
 $('#vs').onclick=()=>{const on=vw.classList.toggle('showsol');$('#vs').textContent=on?'Nascondi soluzione':'Soluzione';if(on)$('.solpg').scrollIntoView({behavior:'smooth'})};
 $('#vp').onclick=()=>print();
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&vw.classList.contains('show'))closeViewer()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&vw.classList.contains('show')&&$('#md').hidden&&$('#ml').hidden)closeViewer()});
 EX.slice(0,4).forEach(x=>addRow(...x));addRow();
 
 /* ===== risoluzione interattiva ===== */
@@ -281,40 +292,89 @@ paper.addEventListener('keydown',e=>{const i=e.target;if(i.tagName!=='INPUT'||!a
  if(dv){e.preventDefault();const ny=y+dv[0],nx=x+dv[1];if(!cellEl(ny,nx))return;const ws=wordsAt(ny,nx),d=dv[0]?1:0;
   setAct(ws.find(w=>w.d===d)||ws.find(w=>w===act.p)||ws[0],ny,nx)}});
 
-/* ===== salva / carica ===== */
-const KEY='incrocio.progetto.v1';
-const store={get(){try{return JSON.parse(localStorage.getItem(KEY))}catch(_){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v));return true}catch(_){return false}},del(){try{localStorage.removeItem(KEY)}catch(_){}}};
+/* ===== salva / carica (più progetti) ===== */
+const PFX='incrocio.p.',OLDK='incrocio.progetto.v1';
+let curId=null,curName='',sortBy='date';
+const store={
+ keys(){const a=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(PFX))a.push(k)}}catch(_){}return a},
+ list(){return this.keys().map(k=>{try{const d=JSON.parse(localStorage.getItem(k));return d&&Array.isArray(d.rows)?{id:k.slice(PFX.length),d}:null}catch(_){return null}}).filter(Boolean).sort((x,y)=>y.d.t-x.d.t)},
+ get(id){try{return JSON.parse(localStorage.getItem(PFX+id))}catch(_){return null}},
+ set(id,v){try{localStorage.setItem(PFX+id,JSON.stringify(v));return true}catch(_){return false}},
+ del(id){try{localStorage.removeItem(PFX+id)}catch(_){}}};
 let tt=0;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),3200)}
-function snapshot(img=true){const ok=cur&&JSON.stringify(words())===lastKey;
- return{v:1,t:Date.now(),ti:$('#ti').value,su:$('#su').value,rows:$$('.wr').map(r=>[r.querySelector('.w').value,r.querySelector('.d').value]),S:{...S},
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const fmt=t=>new Date(t).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'});
+function snapshot(name,img=true){const ok=cur&&JSON.stringify(words())===lastKey;
+ return{v:1,name,t:Date.now(),ti:$('#ti').value,su:$('#su').value,rows:$$('.wr').map(r=>[r.querySelector('.w').value,r.querySelector('.d').value]),S:{...S},
   o:{ac:$('#ac').value,cs:$('#cs').value,num:$('#onum').checked,len:$('#olen').checked,up:$('#oup').checked,nd:$('#ond').checked,sol:$('#osol').checked},
   wt:$('#wt').value,wo:$('#wo').value,wm:img?wmImg:'',cur:ok?cur:null,lastKey:ok?lastKey:'',ans:ok?ans:{}}}
-function saveNow(silent){let d=snapshot(true),ok=store.set(d),noimg=false;
- if(!ok&&wmImg){d=snapshot(false);ok=store.set(d);noimg=ok}
+function saveNow(name,asNew,silent){const id=(!asNew&&curId)||newId();let d=snapshot(name,true),ok=store.set(id,d),noimg=false;
+ if(!ok&&wmImg){d=snapshot(name,false);ok=store.set(id,d);noimg=ok}
  if(!ok){toast('Impossibile salvare: memoria del browser piena o non disponibile (navigazione in incognito?)');return false}
- saved=true;refreshInfo();if(!silent)toast(noimg?'Salvato, ma senza l\'immagine della filigrana (troppo grande)':'Progetto salvato in questo browser');return true}
-let at=0;function autosave(){if(!saved)return;clearTimeout(at);at=setTimeout(()=>saveNow(true),700)}
-function refreshInfo(){const d=store.get();$('#pload').disabled=!d;$('#pdel').disabled=!d;
- $('#pinfo').textContent=d?'Ultimo salvataggio: '+new Date(d.t).toLocaleString('it-IT'):'Nessun progetto salvato.'}
-function askSave(){$('#md').hidden=false;$('#mok').focus()}
-$('#mno').onclick=()=>{$('#md').hidden=true};
+ curId=id;curName=name;refreshInfo();if(!silent)toast(noimg?'Salvato, ma senza l\'immagine della filigrana (troppo grande)':'Progetto «'+name+'» salvato in questo browser');return true}
+let at=0;function autosave(){if(!curId)return;clearTimeout(at);at=setTimeout(()=>saveNow(curName,false,true),700)}
+function refreshInfo(){const n=store.keys().length;$('#pload').disabled=!n;
+ $('#pinfo').textContent=n?n+(n===1?' progetto salvato':' progetti salvati')+' in questo browser.':'Nessun progetto salvato.'}
+/* validazione: i dati salvati o importati non vengono mai inseriti nella pagina senza controllo */
+const DEF={stile:'classico',carta:'bianca',font:'sans',testo:'m',wm:'diag'},OPT={stile:['classico','moderno','blocchi','colorato','minimal'],carta:['bianca','crema','grigia','notte'],font:['sans','serif','mono','mano'],testo:['s','m','l'],wm:['diag','centro','basso']};
+function validCur(c){const I=Number.isInteger;return !!(c&&Array.isArray(c.g)&&c.g.length===N&&c.g.every(r=>Array.isArray(r)&&r.length===N&&r.every(v=>v===''||/^[A-Z]$/.test(v)))
+ &&Array.isArray(c.placed)&&c.placed.every(p=>p&&/^[A-Z]{2,}$/.test(p.w)&&I(p.r)&&I(p.c)&&(p.d===0||p.d===1)&&I(p.n)&&typeof p.clue==='string')
+ &&Array.isArray(c.left)&&c.left.every(o=>o&&typeof o.w==='string')&&c.box&&['y0','y1','x0','x1'].every(k=>I(c.box[k]))&&c.nums&&typeof c.nums==='object'&&Object.values(c.nums).every(I))}
+function sanitize(d){if(!d||typeof d!=='object'||!Array.isArray(d.rows))return null;
+ const str=v=>typeof v==='string'?v:'',num=(v,lo,hi,df)=>{v=+v;return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):df},o=d.o||{},ds=d.S||{};
+ const r={name:str(d.name).slice(0,80)||'Senza nome',t:num(d.t,0,8.64e15,Date.now()),ti:str(d.ti),su:str(d.su),
+  rows:d.rows.slice(0,500).map(x=>[str(x&&x[0]),str(x&&x[1])]),S:{},
+  o:{ac:/^#[0-9a-f]{6}$/i.test(o.ac)?o.ac:'#e9b35f',cs:num(o.cs,28,52,38),num:o.num!==false,len:o.len!==false,up:o.up!==false,nd:!!o.nd,sol:o.sol!==false},
+  wt:str(d.wt),wo:num(d.wo,5,60,16),wm:/^data:image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+\/=]*$/i.test(str(d.wm))?d.wm:'',cur:null,lastKey:'',ans:{}};
+ for(const k in DEF)r.S[k]=OPT[k].includes(ds[k])?ds[k]:DEF[k];
+ if(validCur(d.cur)){r.cur=d.cur;r.lastKey=str(d.lastKey);
+  for(const[k,v]of Object.entries(d.ans||{}))if(/^\d+,\d+$/.test(k)&&typeof v==='string'&&v.length===1&&/\p{L}/u.test(v))r.ans[k]=v}
+ return r}
+function loadData(raw,id){const d=sanitize(raw);if(!d){toast('File non valido');return false}
+ $('#rows').innerHTML='';d.rows.forEach(r=>addRow(r[0],r[1]));if(!$$('.wr').length)addRow();
+ $('#ti').value=d.ti;$('#su').value=d.su;
+ Object.assign(S,d.S);$$('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===S[g.dataset.k])));
+ $('#ac').value=d.o.ac;$('#cs').value=d.o.cs;
+ [['num','onum'],['len','olen'],['up','oup'],['nd','ond'],['sol','osol']].forEach(([k,i])=>{$('#'+i).checked=d.o[k]});
+ $('#wt').value=d.wt;$('#wo').value=d.wo;wmImg=d.wm;$('#wic').hidden=!wmImg;
+ curId=id||null;curName=d.name;
+ if(d.cur){cur=d.cur;lastKey=d.lastKey;ans=d.ans;openViewer()}else{cur=null;lastKey='';ans={}}
+ toast('Progetto «'+d.name+'» caricato');return true}
+/* salva */
+function askSave(){$('#mname').value=curName||$('#ti').value.trim()||'Il mio cruciverba';$('#mnew').hidden=!curId;$('#mok').textContent=curId?'Aggiorna progetto':'Ho capito, salva';$('#md').hidden=false;$('#mname').focus();$('#mname').select()}
+const doSave=asNew=>{const n=$('#mname').value.trim()||'Senza nome';$('#md').hidden=true;saveNow(n,asNew,false)};
+$('#mok').onclick=()=>doSave(false);$('#mnew').onclick=()=>doSave(true);$('#mno').onclick=()=>{$('#md').hidden=true};
+$('#mname').addEventListener('keydown',e=>{if(e.key==='Enter')doSave(false)});
 $('#md').addEventListener('click',e=>{if(e.target.id==='md')$('#md').hidden=true});
-$('#mok').onclick=()=>{$('#md').hidden=true;saveNow(false)};
 $('#psave').onclick=askSave;$('#vsv').onclick=askSave;
-$('#pdel').onclick=()=>{if(confirm('Eliminare il progetto salvato in questo browser?')){store.del();saved=false;refreshInfo();toast('Progetto eliminato')}};
-$('#pload').onclick=()=>{const d=store.get();if(!d){toast('Nessun progetto salvato');return}
- $('#rows').innerHTML='';(d.rows||[]).forEach(r=>addRow(r[0],r[1]));if(!$$('.wr').length)addRow();
- $('#ti').value=d.ti||'';$('#su').value=d.su||'';
- Object.assign(S,d.S||{});$$('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===S[g.dataset.k])));
- const o=d.o||{};if(o.ac)$('#ac').value=o.ac;if(o.cs)$('#cs').value=o.cs;
- [['num','onum'],['len','olen'],['up','oup'],['nd','ond'],['sol','osol']].forEach(([k,id])=>{if(k in o)$('#'+id).checked=!!o[k]});
- $('#wt').value=d.wt||'';if(d.wo)$('#wo').value=d.wo;wmImg=d.wm||'';$('#wic').hidden=!wmImg;
- ans=d.ans||{};saved=true;
- if(d.cur){cur=d.cur;lastKey=d.lastKey;openViewer()}else{cur=null;lastKey=''}
- toast('Progetto caricato')};
+/* elenco */
+function renderList(){const a=store.list();if(sortBy==='name')a.sort((x,y)=>(x.d.name||'').localeCompare(y.d.name||'it','it'));
+ $('#plist').innerHTML=a.length?a.map(({id,d})=>`<div class="pi${id===curId?' cur':''}"><div class="pt"><b>${esc(d.name||'Senza nome')}</b><small>${fmt(d.t)} · ${d.rows.filter(r=>r[0]).length} parole${d.cur?'':' · senza griglia'}</small></div><div class="pa"><button class="bt" type="button" data-a="open" data-id="${esc(id)}">Apri</button><button class="bt" type="button" data-a="exp" data-id="${esc(id)}">Esporta</button><button class="ib" type="button" data-a="del" data-id="${esc(id)}" aria-label="Elimina">×</button></div></div>`).join(''):'<p style="color:var(--mu)">Nessun progetto salvato.</p>';
+ $$('#sortseg button').forEach(b=>b.classList.toggle('on',b.dataset.v===sortBy))}
+$('#pload').onclick=()=>{renderList();$('#ml').hidden=false};
+$('#mlx').onclick=()=>{$('#ml').hidden=true};
+$('#ml').addEventListener('click',e=>{if(e.target.id==='ml')$('#ml').hidden=true});
+$('#sortseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sortBy=b.dataset.v;renderList()});
+$('#plist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id,d=store.get(id);if(!d)return;
+ if(b.dataset.a==='open'){$('#ml').hidden=true;loadData(d,id)}
+ else if(b.dataset.a==='exp')exportData(d)
+ else if(b.dataset.a==='del'&&confirm('Eliminare «'+(d.name||'Senza nome')+'»?')){store.del(id);if(id===curId)curId=null;renderList();refreshInfo()}});
+/* esporta / importa file */
+function exportData(d){const n=(d.name||'cruciverba').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase()||'cruciverba';
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download=n+'.incrocio.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+$('#pexp').onclick=()=>exportData(snapshot(curName||$('#ti').value.trim()||'Il mio cruciverba'));
+$('#pimp').onclick=()=>$('#pfile').click();
+$('#pfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>8e6){toast('File troppo grande');return}
+ const r=new FileReader();r.onload=()=>{let raw;try{raw=JSON.parse(r.result)}catch(_){toast('File non valido');return}
+  const d=sanitize(raw);if(!d){toast('File non valido');return}
+  d.t=Date.now();if(d.name==='Senza nome')d.name=f.name.replace(/(\.incrocio)?\.json$/i,'')||d.name;
+  const id=newId();if(!store.set(id,d)){loadData(d,null);toast('Importato, ma non salvato: memoria del browser piena');return}
+  loadData(d,id);refreshInfo();toast('Progetto «'+d.name+'» importato e salvato')};r.readAsText(f)};
 addEventListener('beforeprint',()=>{if(vw.classList.contains('show')){vw.classList.toggle('prsol',opts().sol);document.body.style.overflow=''}});
 addEventListener('afterprint',()=>{if(vw.classList.contains('show'))document.body.style.overflow='hidden'});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#md').hidden)$('#md').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#md').hidden=true;$('#ml').hidden=true}});
+/* migrazione del vecchio salvataggio singolo */
+(()=>{try{const o=localStorage.getItem(OLDK);if(o){const d=JSON.parse(o);d.name=d.name||d.ti||'Progetto salvato';if(store.set(newId(),d))localStorage.removeItem(OLDK)}}catch(_){}})();
 refreshInfo();
 </script>
 </body>
